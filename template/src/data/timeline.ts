@@ -1,6 +1,6 @@
 // Starter cue sheet (wordless, 96 BPM grid: beat 0.625 s, bar 2.5 s). Replace with your film's beats.
 // Narrated variant: generate src/data/script.json with scripts/build_voice.py and derive these cues from words/clips
-// (see storybook-explainer/examples/timeline-narrated.ts for the word()/S()/E() helpers).
+// (its "words" and "clips" carry the start and end time of every word and phrase).
 export const FPS = 30;
 export const W = 1080;
 export const H = 1920;
