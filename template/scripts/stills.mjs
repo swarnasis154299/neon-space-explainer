@@ -26,6 +26,6 @@ await browser.close({ silent: true });
 console.log(`rendered ${frames.length} stills in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
 if (!png) {
   fs.mkdirSync("contact-sheets", { recursive: true });
-  execFileSync("python", ["scripts/sheet.py", dir, `contact-sheets/${name}.jpg`], { stdio: "inherit" });
+  execFileSync(process.platform === "win32" ? "python" : "python3", ["scripts/sheet.py", dir, `contact-sheets/${name}.jpg`], { stdio: "inherit" });
 }
 fs.rmSync(serveUrl, { recursive: true, force: true });
