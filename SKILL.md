@@ -7,7 +7,7 @@ description: Make a punchy vertical "What if…?" science / space explainer reel
 
 A pipeline: **analyse reference → script/beat sheet → cue sheet → scenes → score + SFX → review stills → render.** Everything is code (Remotion + SVG + Web Audio), deterministic and original.
 
-The finished example is `earth-rings/` ("What if Earth had rings?", 65 s, wordless). Its scene files, score and cue sheet are copied in `examples/earth-rings/`, together with a contact sheet.
+The finished example is "What if Earth had rings?" (65 s, wordless). Its scene files, score and cue sheet are in `examples/earth-rings/`, together with a contact sheet.
 
 ## 0. Decide (ask only what you cannot default)
 
@@ -22,9 +22,9 @@ The finished example is `earth-rings/` ("What if Earth had rings?", 65 s, wordle
 ## 1. Analysing a reference (when the user gives one)
 
 ```bash
-FF=tools/ffbin/ffmpeg.exe        # full ffmpeg; call with relative/Windows paths, not /c/... paths
-"$FF" -i refs/ref.mp4 -vf "fps=2,scale=240:-1" refs/f/%04d.png
-python -I scripts/sheet.py refs/f refs/sheet.jpg   # labelled contact sheet of the frames
+mkdir -p refs/f
+ffmpeg -i refs/ref.mp4 -vf "fps=2,scale=240:-1" refs/f/f%04d.jpg   # needs a full ffmpeg; the one inside Remotion is cut down
+python3 -I scripts/sheet.py refs/f refs/sheet.jpg   # labelled contact sheet of the frames (`python` on Windows)
 ```
 Read every sheet. Note: cut rhythm, palette, label system, recurring devices, captions (size, position, words per chunk), characters and the story arc. Write down what to **keep** (the style) and what to **change** (topic, cast, compositions).
 
@@ -38,6 +38,7 @@ Read every sheet. Note: cut rhythm, palette, label system, recurring devices, ca
 
 ```bash
 bash .claude/skills/neon-space-explainer/template/new_project.sh <name>
+cd <name> && npm install
 ```
 This creates `src/components/Space.tsx` (the kit), `Art.tsx` (camera, glows, clouds, waves, palms, the `Person` rig), `Character.tsx`, `data/style.ts` (palette `N`), `data/timeline.ts` (cue sheet), `scenes/Scenes.tsx` (three starter scenes), `audio/score.ts` (instrument kit + `groove()`), and the scripts.
 
@@ -95,7 +96,7 @@ This creates `src/components/Space.tsx` (the kit), `Art.tsx` (camera, glows, clo
   # read public/score.wav with wave+numpy, print 20*log10(rms) per scene window
   ```
 - Linear ramps only. **Never use `setTargetAtTime`** (it blows up in node-web-audio-api offline).
-- Narrated variant: use `scripts/words.py` (faster-whisper, run in the background) and `build_voice.py`, then `mix.py`. Root plays `master.wav` instead of `score.wav`. Follow storybook-explainer §2–3 for takes and PLAN rows.
+- Narrated variant: use `scripts/words.py` (faster-whisper, run in the background) and `build_voice.py`, then `mix.py`. Point `Root.tsx` at `master.wav` instead of `score.wav`. The comments in `build_voice.py` explain takes and `PLAN` rows.
 
 ## 7. Review loop
 
@@ -103,7 +104,6 @@ This creates `src/components/Space.tsx` (the kit), `Art.tsx` (camera, glows, clo
 npx tsc -p .                                          # noUnusedLocals is on → `void x;` for spare helpers
 node scripts/stills.mjs v1 60,190,340,...  0.25       # one+ still per beat → contact-sheets/v1.jpg — Read it
 node scripts/stills.mjs hi 90,540,960 0.5             # half-res detail pass before the final render
-rm -rf "$TEMP"/remotion-webpack-bundle-*              # C: is nearly full — always clean after stills/renders
 ```
 Check: tags over their subject, captions readable, arms and poses, ring layering (back/front), `transparent` overlays (never pass `transparent` to colour maths), empty flat areas (add detail), and frames past `FRAMES` (stills crash).
 
@@ -111,14 +111,13 @@ Check: tags over their subject, captions readable, arms and poses, ring layering
 
 ```bash
 npx remotion render src/index.ts Final renders/<name>.mp4 --codec h264 --crf 17 --concurrency 4   # run_in_background
-rm -rf "$TEMP"/remotion-webpack-bundle-*
-propellerads-cinematic/node_modules/@remotion/compositor-win32-x64-msvc/ffprobe.exe -v error -show_entries format=duration,size:stream=codec_name,width,height -of compact renders/<name>.mp4
+npx remotion ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height -of compact renders/<name>.mp4
 ```
 Report the path and specs, a compact shot table, what the sound does, the sources for facts, credits used/left, and honest limits (for example "verified stills + levels; not watched with sound").
 
-## Gotchas (this machine)
+## Gotchas on Windows
 
-- Windows exes (ffmpeg, ffprobe) need relative or Windows paths. Copy files with odd names (`'`, `!`) into `refs/` first.
+- ffmpeg and ffprobe need relative or Windows paths, not `/c/...` paths. Copy files with odd names (`'`, `!`) into `refs/` first.
 - Python can't see Git Bash's `/tmp`. Write temp files inside the project and pass relative paths.
 - Long generated files: use the Write tool. Heredocs with mixed quotes break.
 - `Person` at `s` is ~110 units tall × s (kid ≈ 0.85 of that). Head centre ≈ `y − 80·s` for a kid.

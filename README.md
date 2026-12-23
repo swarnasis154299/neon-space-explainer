@@ -39,8 +39,13 @@ Then ask: *"Use the neon-space-explainer skill to make a reel about what if the 
 
 ```bash
 bash .claude/skills/neon-space-explainer/template/new_project.sh my-reel
-cd my-reel && npm install && npx remotion studio
+cd my-reel
+npm install
+npm run score          # writes public/score.wav, which the film plays
+npx remotion studio
 ```
+
+You need Node.js 22.18 or newer. On Windows, run the script in Git Bash. The contact sheets from `scripts/stills.mjs` also need Python 3 with Pillow.
 
 ## What's inside
 
@@ -49,6 +54,10 @@ SKILL.md                 the full pipeline the agent follows
 template/                Remotion starter: Space, Character, Art components, audio kit, scripts
 examples/earth-rings/    complete scenes, score and timeline of the example reel
 ```
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to set it up, test a change and send a pull request.
 
 ## License
 
